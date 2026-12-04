@@ -1,7 +1,6 @@
 name: Repair Easy Calculator source
 on:
-  push:
-    branches: [main]
+  workflow_dispatch:
 permissions:
   contents: write
 jobs:
@@ -14,7 +13,6 @@ jobs:
           fetch-depth: 0
       - name: Restore and patch source
         run: |
-          git checkout e58b461d7a4f80136bde926170444c9d1019f260^ -- app/src/main/assets/index.html
           python3 - <<'PY'
           from pathlib import Path
           p=Path('app/src/main/assets/index.html'); s=p.read_text()
@@ -23,7 +21,9 @@ jobs:
           s=s.replace("if(currentCat==='Basic'){document.getElementById('app').classList.add('basicMode');document.getElementById('toolOverlay').classList.remove('show');return}","if(currentCat==='Basic'){document.getElementById('app').classList.remove('basicMode');const arr=tools.Basic||[];document.getElementById('toolTitle').textContent='Basic Calculators';document.getElementById('toolDesc').textContent='Pilih kalkulator asas yang anda perlukan';document.getElementById('toolBody').innerHTML='<div class=\"toolgrid\">'+arr.map(t=>`<button class=\"tool\" onclick=\"openTool('${t[1]}','${t[0]}','${t[2]}')\"><div class=\"toolico\">${toolIcons[t[1]]||'•'}</div><div><b>${t[0]}</b><span>${t[2]}</span></div><div class=\"toolchev\">›</div></button>`).join('')+'</div>';document.getElementById('toolOverlay').classList.add('show');return}")
           s=s.replace("function openSettings(){alert('Tetapan Easy Calculator akan dikembangkan di sini.')}","function openSettings(){document.getElementById('settingsOverlay').classList.add('show');syncSettings()}function closeSettings(){document.getElementById('settingsOverlay').classList.remove('show')}function syncSettings(){const w=document.getElementById('wideToggle');if(w)w.textContent=document.documentElement.classList.contains('wideView')?'Aktif':'Mati'}function toggleWide(){document.documentElement.classList.toggle('wideView');syncSettings()}function clearAllHistory(){historyItems=[];renderDisplayHistory();openHistory()}")
           s=s.replace("document.getElementById('gridBtn').onclick=openCalculator;","document.getElementById('gridBtn').onclick=openCats;")
-          s=s.replace('<button class="key soft calcOtherKey" aria-label="Reward" type="button">','<button class="key soft calcOtherKey" aria-label="Kalkulator lain" type="button" style="color:#f28a16;background:#fff8f0;border-color:#f0d7bb">')
+          s=re.sub(r'<button class="key[^\"]*calcOtherKey"[\s\S]*?</button>','',s)
+          s=s.replace("<button class=\"key\" onclick=\"input('0')\">0</button>","<button class=\"key zeroKey\" onclick=\"input('0')\">0</button>")
+          if '.key.zeroKey{grid-column:span 2}' not in s: s=s.replace('</style>','.key.zeroKey{grid-column:span 2}</style>',1)
           marker='<div class="overlay" id="historyOverlay">'
           settings='<div class="overlay" id="settingsOverlay"><div class="modal"><div class="mhead"><div><h2>Tetapan</h2><p>Ubah tetapan Easy Calculator</p></div><button class="close" onclick="closeSettings()">×</button></div><div class="settingsList"><div class="settingRow"><div><b>Paparan lebar</b><span>Besarkan ruang calculator pada skrin</span></div><button class="settingBtn" id="wideToggle" onclick="toggleWide()">Mati</button></div><button class="settingsLink" onclick="openHistory();closeSettings()">Lihat History</button><button class="settingsLink settingsDanger" onclick="clearAllHistory();closeSettings()">Padam semua History</button><button class="settingsLink" onclick="document.getElementById(\'ecPrivacyLink\').click();closeSettings()">Privacy Policy</button><button class="settingsLink" id="settingsPrivacyBtn" onclick="if(window.Android&&Android.showPrivacyOptions)Android.showPrivacyOptions()">Privacy Options</button></div></div></div>'
           s=s.replace(marker,settings+marker)
