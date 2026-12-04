@@ -15,13 +15,6 @@ jobs:
       - name: Checkout
         uses: actions/checkout@v5
 
-      - name: Restore Easy Calculator source baseline
-        shell: bash
-        run: |
-          set -e
-          git fetch --no-tags origin e58b461d7a4f80136bde926170444c9d1019f260
-          git checkout e58b461d7a4f80136bde926170444c9d1019f260^ -- app/src/main/assets/index.html
-
       - name: Set up JDK 17
         uses: actions/setup-java@v5
         with:
