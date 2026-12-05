@@ -49,7 +49,7 @@ jobs:
           grep -q 'api.frankfurter.dev/v2/rate/' app/src/main/assets/index.html
           grep -q 'wideView' app/src/main/assets/index.html
           grep -q 'Android.enterPictureInPicture' app/src/main/assets/index.html
-          grep -q 'tagName===\x27SELECT\x27' app/src/main/assets/index.html
+          grep -q "tagName==='SELECT'" app/src/main/assets/index.html
           grep -q 'supportsPictureInPicture="true"' app/src/main/AndroidManifest.xml
           grep -q 'enterPictureInPicture' app/src/main/java/com/earnplayapps/easycalculator/MainActivity.java
 
