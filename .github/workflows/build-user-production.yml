@@ -115,3 +115,5 @@ jobs:
             app/src/main/AndroidManifest.xml
 
 # Easy Calculator production build checkpoint
+
+# Re-trigger production APK build for the RM4.90 lifetime no-ads UI update.
