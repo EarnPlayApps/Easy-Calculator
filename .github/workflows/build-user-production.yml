@@ -48,6 +48,10 @@ jobs:
           grep -q 'function refreshCurrencyOptions' app/src/main/assets/index.html
           grep -q 'api.frankfurter.dev/v2/rate/' app/src/main/assets/index.html
           grep -q 'wideView' app/src/main/assets/index.html
+          grep -q 'Android.enterPictureInPicture' app/src/main/assets/index.html
+          grep -q 'tagName===\x27SELECT\x27' app/src/main/assets/index.html
+          grep -q 'supportsPictureInPicture="true"' app/src/main/AndroidManifest.xml
+          grep -q 'enterPictureInPicture' app/src/main/java/com/earnplayapps/easycalculator/MainActivity.java
 
       - name: Build User Production APK
         run: gradle assembleRelease --stacktrace
@@ -62,8 +66,8 @@ jobs:
           unzip -p "$apk" assets/index.html | grep -q 'class="key soft acKey"'
           unzip -p "$apk" assets/index.html | grep -q 'function refreshCurrencyOptions'
           unzip -p "$apk" assets/index.html | grep -q 'api.frankfurter.dev/v2/rate/'
-          unzip -p "$apk" assets/index.html | grep -q "document.getElementById('gridBtn').onclick=openCalculator"
-          unzip -p "$apk" classes.dex | strings | grep -q 'moveTaskToBack'
+          unzip -p "$apk" assets/index.html | grep -q "document.getElementById('gridBtn').onclick=()=>{if(window.Android&&Android.enterPictureInPicture)"
+          unzip -p "$apk" classes.dex | strings | grep -q 'enterPictureInPicture'
           ls -lh "$apk"
           sha256sum "$apk"
 
