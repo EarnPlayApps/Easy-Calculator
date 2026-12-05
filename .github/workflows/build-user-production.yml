@@ -58,9 +58,13 @@ jobs:
           grep -q 'const numericFields=' app/src/main/assets/index.html
           grep -q 'html.pipMode .keys' app/src/main/assets/index.html
           grep -q 'pipMode' app/src/main/java/com/earnplayapps/easycalculator/MainActivity.java
-          grep -q 'smart-calculator-screen-banner-fix' app/src/main/assets/index.html
+          grep -q 'copyResult' app/src/main/assets/index.html
+          grep -q 'Padam satu' app/src/main/assets/index.html
+          grep -q 'copyText' app/src/main/java/com/earnplayapps/easycalculator/MainActivity.java
+          grep -q 'visible bottom banner' app/src/main/java/com/earnplayapps/easycalculator/MainActivity.java
+          grep -q 'pipMode .key.eq' app/src/main/assets/index.html
           grep -q 'getCurrentOrientationAnchoredAdaptiveBannerAdSize' app/src/main/java/com/earnplayapps/easycalculator/MainActivity.java
-          grep -q 'Loading bottom banner' app/src/main/java/com/earnplayapps/easycalculator/MainActivity.java
+          grep -q 'visible bottom banner' app/src/main/java/com/earnplayapps/easycalculator/MainActivity.java
 
       - name: Build User Production APK
         run: gradle assembleRelease --stacktrace
@@ -81,8 +85,10 @@ jobs:
           unzip -p "$apk" assets/index.html | grep -q 'const numericFields='
           unzip -p "$apk" assets/index.html | grep -q 'html.pipMode .keys'
           unzip -p "$apk" classes.dex | strings | grep -q 'pipMode'
-          unzip -p "$apk" assets/index.html | grep -q 'smart-calculator-screen-banner-fix'
-          unzip -p "$apk" classes.dex | strings | grep -q 'Loading bottom banner'
+          unzip -p "$apk" assets/index.html | grep -q 'copyResult'
+          unzip -p "$apk" assets/index.html | grep -q 'Padam satu'
+          unzip -p "$apk" classes.dex | strings | grep -q 'visible bottom banner'
+          unzip -p "$apk" classes.dex | strings | grep -q 'copyText'
           ls -lh "$apk"
           sha256sum "$apk"
 
