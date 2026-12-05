@@ -56,6 +56,8 @@ jobs:
           grep -q 'class="developerName">EarnPlayApps' app/src/main/assets/index.html
           grep -q 'margin-top:auto!important' app/src/main/assets/index.html
           grep -q 'const numericFields=' app/src/main/assets/index.html
+          grep -q 'html.pipMode .keys' app/src/main/assets/index.html
+          grep -q 'pipMode' app/src/main/java/com/earnplayapps/easycalculator/MainActivity.java
 
       - name: Build User Production APK
         run: gradle assembleRelease --stacktrace
@@ -74,6 +76,8 @@ jobs:
           unzip -p "$apk" classes.dex | strings | grep -q 'enterPictureInPicture'
           unzip -p "$apk" assets/index.html | grep -q 'developerName">EarnPlayApps'
           unzip -p "$apk" assets/index.html | grep -q 'const numericFields='
+          unzip -p "$apk" assets/index.html | grep -q 'html.pipMode .keys'
+          unzip -p "$apk" classes.dex | strings | grep -q 'pipMode'
           ls -lh "$apk"
           sha256sum "$apk"
 
