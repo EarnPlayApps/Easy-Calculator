@@ -40,6 +40,13 @@ jobs:
       - name: Verify production AdMob configuration
         run: |
           grep -q 'ca-app-pub-9940728659432865~9855790743' app/src/main/AndroidManifest.xml
+          grep -q "versionName '1.0'" app/build.gradle
+          grep -q 'android:label="Easy Calculator"' app/src/main/AndroidManifest.xml
+          grep -q 'Privacy Policy' app/src/main/assets/index.html
+          grep -q 'Frankfurter API' app/src/main/assets/index.html
+          grep -q 'setAllowUniversalAccessFromFileURLs(false)' app/src/main/java/com/earnplayapps/easycalculator/MainActivity.java
+          grep -q 'MIXED_CONTENT_NEVER_ALLOW' app/src/main/java/com/earnplayapps/easycalculator/MainActivity.java
+          grep -q 'shouldOverrideUrlLoading' app/src/main/java/com/earnplayapps/easycalculator/MainActivity.java
           grep -q 'ca-app-pub-9940728659432865/2663696435' app/src/main/java/com/earnplayapps/easycalculator/MainActivity.java
           grep -q 'ca-app-pub-9940728659432865/4188531092' app/src/main/java/com/earnplayapps/easycalculator/MainActivity.java
           grep -q 'ca-app-pub-9940728659432865/2875449427' app/src/main/java/com/earnplayapps/easycalculator/MainActivity.java
