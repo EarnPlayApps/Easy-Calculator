@@ -43,6 +43,11 @@ jobs:
           grep -q 'ca-app-pub-9940728659432865/2663696435' app/src/main/java/com/earnplayapps/easycalculator/MainActivity.java
           grep -q 'ca-app-pub-9940728659432865/4188531092' app/src/main/java/com/earnplayapps/easycalculator/MainActivity.java
           grep -q 'ca-app-pub-9940728659432865/2875449427' app/src/main/java/com/earnplayapps/easycalculator/MainActivity.java
+          grep -q 'ca-app-pub-9940728659432865/5270390854' app/src/main/java/com/earnplayapps/easycalculator/MainActivity.java
+          grep -q 'ca-app-pub-9940728659432865/7269868236' app/src/main/java/com/earnplayapps/easycalculator/MainActivity.java
+          grep -q 'loadNative()' app/src/main/java/com/earnplayapps/easycalculator/MainActivity.java
+          grep -q 'loadAppOpen()' app/src/main/java/com/earnplayapps/easycalculator/MainActivity.java
+          grep -q 'Android.showNativeAd' app/src/main/assets/index.html
           grep -q 'consent.canRequestAds()' app/src/main/java/com/earnplayapps/easycalculator/MainActivity.java
           grep -q 'loadBanner()' app/src/main/java/com/earnplayapps/easycalculator/MainActivity.java
           grep -q 'function refreshCurrencyOptions' app/src/main/assets/index.html
