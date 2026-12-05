@@ -55,10 +55,11 @@ jobs:
           grep -q 'class="brandBlock"' app/src/main/assets/index.html
           grep -q 'class="developerName">EarnPlayApps' app/src/main/assets/index.html
           grep -q 'margin-top:auto!important' app/src/main/assets/index.html
-          grep -q 'const numericFields=' app/src/main/assets/index.html
+          grep -q 'querySelectorAll(.*toolBody input' app/src/main/assets/index.html
           grep -q 'html.pipMode .keys' app/src/main/assets/index.html
           grep -q 'pipMode' app/src/main/java/com/earnplayapps/easycalculator/MainActivity.java
-          grep -q 'copyResult' app/src/main/assets/index.html
+          grep -q 'id="ansBtn"' app/src/main/assets/index.html
+          grep -q 'function insertAnswer()' app/src/main/assets/index.html
           grep -q 'Padam satu' app/src/main/assets/index.html
           grep -q 'copyText' app/src/main/java/com/earnplayapps/easycalculator/MainActivity.java
           grep -q 'visible bottom banner' app/src/main/java/com/earnplayapps/easycalculator/MainActivity.java
@@ -82,10 +83,11 @@ jobs:
           unzip -p "$apk" assets/index.html | grep -q "document.getElementById('resizeBtn').onclick=()=>{if(window.Android&&Android.enterPictureInPicture)"
           unzip -p "$apk" classes.dex | strings | grep -q 'enterPictureInPicture'
           unzip -p "$apk" assets/index.html | grep -q 'developerName">EarnPlayApps'
-          unzip -p "$apk" assets/index.html | grep -q 'const numericFields='
+          unzip -p "$apk" assets/index.html | grep -q 'querySelectorAll(.*toolBody input'
           unzip -p "$apk" assets/index.html | grep -q 'html.pipMode .keys'
           unzip -p "$apk" classes.dex | strings | grep -q 'pipMode'
-          unzip -p "$apk" assets/index.html | grep -q 'copyResult'
+          unzip -p "$apk" assets/index.html | grep -q 'id="ansBtn"'
+          unzip -p "$apk" assets/index.html | grep -q 'function insertAnswer()'
           unzip -p "$apk" assets/index.html | grep -q 'Padam satu'
           unzip -p "$apk" classes.dex | strings | grep -q 'visible bottom banner'
           unzip -p "$apk" classes.dex | strings | grep -q 'copyText'
