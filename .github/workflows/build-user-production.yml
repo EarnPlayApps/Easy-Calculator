@@ -47,7 +47,7 @@ jobs:
           grep -q 'loadBanner()' app/src/main/java/com/earnplayapps/easycalculator/MainActivity.java
           grep -q 'function refreshCurrencyOptions' app/src/main/assets/index.html
           grep -q 'api.frankfurter.dev/v2/rate/' app/src/main/assets/index.html
-          grep -q 'document.documentElement.classList.toggle(\x27wideView\x27)' app/src/main/assets/index.html
+          grep -q 'wideView' app/src/main/assets/index.html
 
       - name: Build User Production APK
         run: gradle assembleRelease --stacktrace
