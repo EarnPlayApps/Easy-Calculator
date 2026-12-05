@@ -38,6 +38,7 @@ import com.google.android.ump.*;
 
 public class MainActivity extends Activity {
  private static final String TAG="EasyCalculatorAds";
+ private static final String NO_ADS_PRODUCT_ID="easy_calculator_no_ads_lifetime";
  private static final String B=BuildConfig.DEBUG?"ca-app-pub-3940256099942544/9214589741":"ca-app-pub-9940728659432865/2663696435";
  private static final String I=BuildConfig.DEBUG?"ca-app-pub-3940256099942544/1033173712":"ca-app-pub-9940728659432865/4188531092";
  private static final String R=BuildConfig.DEBUG?"ca-app-pub-3940256099942544/5224354917":"ca-app-pub-9940728659432865/2875449427";
@@ -95,6 +96,8 @@ public class MainActivity extends Activity {
   @JavascriptInterface public void toggleOrientation(){runOnUiThread(()->{try{landscapeMode=!landscapeMode;setRequestedOrientation(landscapeMode?android.content.pm.ActivityInfo.SCREEN_ORIENTATION_LANDSCAPE:android.content.pm.ActivityInfo.SCREEN_ORIENTATION_PORTRAIT);android.widget.Toast.makeText(MainActivity.this,englishUi?(landscapeMode?"Landscape view":"Portrait view"):(landscapeMode?"Paparan landskap":"Paparan potret"),android.widget.Toast.LENGTH_SHORT).show();}catch(Exception e){landscapeMode=!landscapeMode;Log.e(TAG,"Orientation change failed",e);android.widget.Toast.makeText(MainActivity.this,englishUi?"Unable to change screen orientation":"Tidak dapat menukar orientasi skrin",android.widget.Toast.LENGTH_SHORT).show();}});}
   @JavascriptInterface public void copyText(String value){runOnUiThread(()->{try{android.content.ClipboardManager cm=(android.content.ClipboardManager)getSystemService(CLIPBOARD_SERVICE);cm.setPrimaryClip(android.content.ClipData.newPlainText("Smart Calculator",value==null?"":value));android.widget.Toast.makeText(MainActivity.this,englishUi?"Answer copied":"Jawapan disalin",android.widget.Toast.LENGTH_SHORT).show();}catch(Exception e){Log.e(TAG,"Copy result failed",e);android.widget.Toast.makeText(MainActivity.this,englishUi?"Unable to copy the answer":"Tidak dapat menyalin jawapan",android.widget.Toast.LENGTH_SHORT).show();}});}
   @JavascriptInterface public void setLanguage(String language){runOnUiThread(()->{englishUi="en".equalsIgnoreCase(language);if(nativeAdLabel!=null)nativeAdLabel.setText(englishUi?"Ad":"Iklan");});}
+  @JavascriptInterface public void purchaseNoAds(String productId){runOnUiThread(()->{String msg=englishUi?"In-app purchase is not active yet. Google Play product setup is still required.":"Pembelian belum diaktifkan. Produk perlu disediakan di Google Play dahulu.";android.widget.Toast.makeText(MainActivity.this,msg,android.widget.Toast.LENGTH_LONG).show();Log.i(TAG,"No-ads purchase requested for "+NO_ADS_PRODUCT_ID);});}
+  @JavascriptInterface public void restoreNoAdsPurchase(){runOnUiThread(()->{String msg=englishUi?"Purchase restoration will be enabled with Google Play Billing.":"Pemulihan pembelian akan diaktifkan bersama Google Play Billing.";android.widget.Toast.makeText(MainActivity.this,msg,android.widget.Toast.LENGTH_LONG).show();});}
   @JavascriptInterface public void showRewardedAd(){runOnUiThread(()->showReward());}
   @JavascriptInterface public void showNativeAd(){runOnUiThread(()->showNative());}
   @JavascriptInterface public void hideNativeAd(){runOnUiThread(()->hideNative());}
