@@ -52,6 +52,10 @@ jobs:
           grep -q "tagName==='SELECT'" app/src/main/assets/index.html
           grep -q 'supportsPictureInPicture="true"' app/src/main/AndroidManifest.xml
           grep -q 'enterPictureInPicture' app/src/main/java/com/earnplayapps/easycalculator/MainActivity.java
+          grep -q 'class="brandBlock"' app/src/main/assets/index.html
+          grep -q 'class="developerName">EarnPlayApps' app/src/main/assets/index.html
+          grep -q 'margin-top:auto!important' app/src/main/assets/index.html
+          grep -q 'const numericFields=' app/src/main/assets/index.html
 
       - name: Build User Production APK
         run: gradle assembleRelease --stacktrace
@@ -68,6 +72,8 @@ jobs:
           unzip -p "$apk" assets/index.html | grep -q 'api.frankfurter.dev/v2/rate/'
           unzip -p "$apk" assets/index.html | grep -q "document.getElementById('resizeBtn').onclick=()=>{if(window.Android&&Android.enterPictureInPicture)"
           unzip -p "$apk" classes.dex | strings | grep -q 'enterPictureInPicture'
+          unzip -p "$apk" assets/index.html | grep -q 'developerName">EarnPlayApps'
+          unzip -p "$apk" assets/index.html | grep -q 'const numericFields='
           ls -lh "$apk"
           sha256sum "$apk"
 
