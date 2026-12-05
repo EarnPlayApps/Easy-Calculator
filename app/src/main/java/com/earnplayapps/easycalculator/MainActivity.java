@@ -1,6 +1,8 @@
 package com.earnplayapps.easycalculator;
 
 import android.app.Activity;
+import android.app.PictureInPictureParams;
+import android.content.res.Configuration;
 import android.graphics.Color;
 import android.graphics.Insets;
 import android.os.Build;
@@ -10,6 +12,7 @@ import android.os.Looper;
 import android.os.SystemClock;
 import android.util.DisplayMetrics;
 import android.util.Log;
+import android.util.Rational;
 import android.view.Gravity;
 import android.view.View;
 import android.view.WindowInsets;
@@ -30,7 +33,7 @@ public class MainActivity extends Activity {
  private static final String I=BuildConfig.DEBUG?"ca-app-pub-3940256099942544/1033173712":"ca-app-pub-9940728659432865/4188531092";
  private static final String R=BuildConfig.DEBUG?"ca-app-pub-3940256099942544/5224354917":"ca-app-pub-9940728659432865/2875449427";
  private WebView w; private AdView banner; private InterstitialAd inter; private RewardedAd reward; private ConsentInformation consent;
- private long lastInter; private boolean ads; private boolean bannerLoading; private boolean interLoading; private boolean rewardLoading;
+ private long lastInter; private boolean ads; private boolean bannerVisibleBeforePip; private boolean bannerLoading; private boolean interLoading; private boolean rewardLoading;
  private final Handler handler=new Handler(Looper.getMainLooper());
  @Override protected void onCreate(Bundle b){super.onCreate(b);ui();handler.postDelayed(()->{if(!isFinishing()&&!isDestroyed())safeConsent();},800);}
  private void ui(){
@@ -53,11 +56,13 @@ public class MainActivity extends Activity {
  private void showReward(){if(reward==null){android.widget.Toast.makeText(this,"Rewarded sedang disediakan.",android.widget.Toast.LENGTH_SHORT).show();loadReward();return;}RewardedAd a=reward;reward=null;a.setFullScreenContentCallback(new FullScreenContentCallback(){@Override public void onAdDismissedFullScreenContent(){loadReward();}@Override public void onAdFailedToShowFullScreenContent(AdError e){Log.e(TAG,"Rewarded show failed "+e);loadReward();}});try{a.show(this,x->android.widget.Toast.makeText(this,"Reward diterima: 1",android.widget.Toast.LENGTH_SHORT).show());}catch(Exception e){Log.e(TAG,"Rewarded show exception "+e);loadReward();}}
  private void showInter(){if(inter==null||SystemClock.elapsedRealtime()-lastInter<300000)return;lastInter=SystemClock.elapsedRealtime();InterstitialAd a=inter;inter=null;try{a.show(this);}catch(Exception e){Log.e(TAG,"Interstitial show exception "+e);loadInter();}}
  private void showPrivacy(){if(consent!=null&&consent.getPrivacyOptionsRequirementStatus()==ConsentInformation.PrivacyOptionsRequirementStatus.REQUIRED)try{UserMessagingPlatform.showPrivacyOptionsForm(this,e->{if(e!=null)Log.e(TAG,"Privacy options error "+e);privacy();adsIfAllowed();});}catch(Exception e){Log.e(TAG,"Privacy options exception "+e);}}
- @Override protected void onResume(){super.onResume();if(banner!=null)try{banner.resume();}catch(Exception e){Log.e(TAG,"Banner resume error "+e);}}
+ @Override protected void onResume(){super.onResume();if(banner!=null)try{banner.resume();if(ads&&consent!=null&&consent.canRequestAds()&&!bannerLoading&&banner.getVisibility()!=View.VISIBLE)loadBanner();}catch(Exception e){Log.e(TAG,"Banner resume error "+e);}}
+ @Override public void onPictureInPictureModeChanged(boolean inPip,Configuration configuration){super.onPictureInPictureModeChanged(inPip,configuration);if(banner!=null){if(inPip){bannerVisibleBeforePip=banner.getVisibility()==View.VISIBLE;banner.setVisibility(View.GONE);}else{banner.setVisibility(bannerVisibleBeforePip?View.VISIBLE:View.INVISIBLE);if(!bannerVisibleBeforePip&&ads)loadBanner();}}}
  @Override protected void onPause(){if(banner!=null)try{banner.pause();}catch(Exception e){Log.e(TAG,"Banner pause error "+e);}super.onPause();}
  @Override protected void onDestroy(){handler.removeCallbacksAndMessages(null);if(banner!=null){try{banner.destroy();}catch(Exception ignored){}banner=null;}if(w!=null){try{w.destroy();}catch(Exception ignored){}w=null;}super.onDestroy();}
  public class Bridge{
   @JavascriptInterface public void showRewardedAd(){runOnUiThread(()->showReward());}
+  @JavascriptInterface public void enterPictureInPicture(){runOnUiThread(()->{try{if(Build.VERSION.SDK_INT>=26){PictureInPictureParams params=new PictureInPictureParams.Builder().setAspectRatio(new Rational(9,16)).build();enterPictureInPictureMode(params);}else{android.widget.Toast.makeText(MainActivity.this,"Floating mini-window memerlukan Android 8.0 atau lebih baharu.",android.widget.Toast.LENGTH_LONG).show();}}catch(Exception e){Log.e(TAG,"PiP minimize error "+e);android.widget.Toast.makeText(MainActivity.this,"Tidak dapat membuka mini-window pada peranti ini.",android.widget.Toast.LENGTH_SHORT).show();}});}
   @JavascriptInterface public void minimizeApp(){runOnUiThread(()->{try{moveTaskToBack(true);}catch(Exception e){Log.e(TAG,"Minimize error "+e);}});}
   @JavascriptInterface public void onNaturalTransition(){runOnUiThread(()->showInter());}
   @JavascriptInterface public void showPrivacyOptions(){runOnUiThread(()->showPrivacy());}
