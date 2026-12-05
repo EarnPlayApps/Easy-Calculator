@@ -37,27 +37,6 @@ jobs:
         with:
           gradle-version: '8.13'
 
-      - name: Prepare Easy Calculator production source
-        shell: bash
-        run: |
-          python3 - <<'PY'
-          from pathlib import Path
-          import re
-          p=Path('app/src/main/assets/index.html')
-          s=p.read_text()
-          # Keep the existing production layout; apply only the requested final behavior fixes.
-          if '.key.acKey{' not in s:
-              s=s.replace('.calcOtherKey{color:#f28a16!important;', '.key.acKey{color:#d94b45!important;background:#fff7f6!important;border-color:#ead6d3!important}.key.acKey:active{background:#d94b45!important;color:#fff!important}.calcOtherKey{color:#f28a16!important;', 1)
-          s=s.replace('<button class="key soft" onclick="clearAll()" aria-label="Padam semua">AC</button>', '<button class="key soft acKey" onclick="clearAll()" aria-label="Padam semua">AC</button>')
-          s=re.sub(r"document\.getElementById\('resizeBtn'\)\.onclick=\(\)=>document\.documentElement\.classList\.toggle\('wideView'\);", "document.getElementById('resizeBtn').onclick=()=>{if(window.Android&&Android.minimizeApp){Android.minimizeApp()}else{document.documentElement.classList.toggle('wideView')}};", s)
-          s=s.replace("document.getElementById('gridBtn').onclick=openCats;", "document.getElementById('gridBtn').onclick=openCalculator;")
-          p.write_text(s)
-          PY
-          set -e
-          grep -q 'class="key soft acKey"' app/src/main/assets/index.html
-          grep -q 'Android.minimizeApp' app/src/main/assets/index.html
-          grep -q "document.getElementById('gridBtn').onclick=openCalculator" app/src/main/assets/index.html
-
       - name: Verify production AdMob configuration
         run: |
           grep -q 'ca-app-pub-9940728659432865~9855790743' app/src/main/AndroidManifest.xml
@@ -66,7 +45,9 @@ jobs:
           grep -q 'ca-app-pub-9940728659432865/2875449427' app/src/main/java/com/earnplayapps/easycalculator/MainActivity.java
           grep -q 'consent.canRequestAds()' app/src/main/java/com/earnplayapps/easycalculator/MainActivity.java
           grep -q 'loadBanner()' app/src/main/java/com/earnplayapps/easycalculator/MainActivity.java
-          grep -q 'moveTaskToBack' app/src/main/java/com/earnplayapps/easycalculator/MainActivity.java
+          grep -q 'function refreshCurrencyOptions' app/src/main/assets/index.html
+          grep -q 'api.frankfurter.dev/v2/rate/' app/src/main/assets/index.html
+          grep -q 'document.documentElement.classList.toggle(\x27wideView\x27)' app/src/main/assets/index.html
 
       - name: Build User Production APK
         run: gradle assembleRelease --stacktrace
@@ -79,7 +60,8 @@ jobs:
           test -n "$apk"
           unzip -t "$apk" >/dev/null
           unzip -p "$apk" assets/index.html | grep -q 'class="key soft acKey"'
-          unzip -p "$apk" assets/index.html | grep -q 'Android.minimizeApp'
+          unzip -p "$apk" assets/index.html | grep -q 'function refreshCurrencyOptions'
+          unzip -p "$apk" assets/index.html | grep -q 'api.frankfurter.dev/v2/rate/'
           unzip -p "$apk" assets/index.html | grep -q "document.getElementById('gridBtn').onclick=openCalculator"
           unzip -p "$apk" classes.dex | strings | grep -q 'moveTaskToBack'
           ls -lh "$apk"
