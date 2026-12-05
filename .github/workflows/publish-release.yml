@@ -1,11 +1,10 @@
-name: Publish Easy Calculator Release
+name: Publish Smart Calculator Release
 
 on:
   workflow_run:
-    workflows: ["Easy Calculator User Production"]
+    workflows: ["Smart Calculator User Production"]
     types: [completed]
     branches: [main]
-  workflow_dispatch:
 
 permissions:
   contents: write
@@ -19,7 +18,7 @@ jobs:
       - name: Download production APK artifact
         uses: actions/download-artifact@v4
         with:
-          name: Easy-Calculator-User-Production
+          name: Smart-Calculator-User-Production
           path: release-assets
           github-token: ${{ secrets.GITHUB_TOKEN }}
           repository: ${{ github.repository }}
@@ -32,22 +31,22 @@ jobs:
           apk=$(find release-assets -type f -name '*.apk' -print -quit)
           test -n "$apk"
           unzip -t "$apk" >/dev/null
-          mv "$apk" release-assets/Easy-Calculator-v1.0.apk
-          ls -lh release-assets/Easy-Calculator-v1.0.apk
+          mv "$apk" release-assets/Smart-Calculator-v1.0.apk
+          ls -lh release-assets/Smart-Calculator-v1.0.apk
 
       - name: Publish public v1.0 release
         uses: softprops/action-gh-release@v2
         with:
           tag_name: v1.0
-          name: Easy Calculator v1.0
+          name: Smart Calculator v1.0
           target_commitish: main
           make_latest: true
           draft: false
           prerelease: false
           generate_release_notes: false
           body: |
-            Easy Calculator versi 1.0 oleh EarnPlayApps.
+            Smart Calculator versi 1.0 oleh EarnPlayApps.
 
             Muat turun fail APK untuk pemasangan Android.
             Polisi Privasi: https://earnplayapps.github.io/Easy-Calculator/privacy-policy.html
-          files: release-assets/Easy-Calculator-v1.0.apk
+          files: release-assets/Smart-Calculator-v1.0.apk
