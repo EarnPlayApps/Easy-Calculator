@@ -1,4 +1,4 @@
-name: Easy Calculator User Production
+name: Smart Calculator User Production
 
 on:
   workflow_dispatch:
@@ -41,7 +41,7 @@ jobs:
         run: |
           grep -q 'ca-app-pub-9940728659432865~9855790743' app/src/main/AndroidManifest.xml
           grep -q "versionName '1.0'" app/build.gradle
-          grep -q 'android:label="Easy Calculator"' app/src/main/AndroidManifest.xml
+          grep -q 'android:label="Smart Calculator"' app/src/main/AndroidManifest.xml
           grep -q 'Privacy Policy' app/src/main/assets/index.html
           grep -q 'Frankfurter API' app/src/main/assets/index.html
           grep -q 'setAllowUniversalAccessFromFileURLs(false)' app/src/main/java/com/earnplayapps/easycalculator/MainActivity.java
@@ -109,18 +109,18 @@ jobs:
       - name: Upload User Production APK
         uses: actions/upload-artifact@v4
         with:
-          name: Easy-Calculator-User-Production
+          name: Smart-Calculator-User-Production
           path: app/build/outputs/apk/release/*.apk
           if-no-files-found: error
 
       - name: Upload build metadata
         uses: actions/upload-artifact@v4
         with:
-          name: Easy-Calculator-User-Production-Metadata
+          name: Smart-Calculator-User-Production-Metadata
           path: |
             app/build.gradle
             app/src/main/AndroidManifest.xml
 
-# Easy Calculator production build checkpoint
+# Smart Calculator production build checkpoint
 
 # Re-trigger production APK build for the RM4.90 lifetime no-ads UI update.
