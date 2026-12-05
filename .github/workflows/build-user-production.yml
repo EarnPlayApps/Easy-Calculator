@@ -66,7 +66,7 @@ jobs:
           unzip -p "$apk" assets/index.html | grep -q 'class="key soft acKey"'
           unzip -p "$apk" assets/index.html | grep -q 'function refreshCurrencyOptions'
           unzip -p "$apk" assets/index.html | grep -q 'api.frankfurter.dev/v2/rate/'
-          unzip -p "$apk" assets/index.html | grep -q "document.getElementById('gridBtn').onclick=()=>{if(window.Android&&Android.enterPictureInPicture)"
+          unzip -p "$apk" assets/index.html | grep -q "document.getElementById('resizeBtn').onclick=()=>{if(window.Android&&Android.enterPictureInPicture)"
           unzip -p "$apk" classes.dex | strings | grep -q 'enterPictureInPicture'
           ls -lh "$apk"
           sha256sum "$apk"
