@@ -2,7 +2,7 @@ name: Smart Calculator Android Build
 
 on:
   push:
-    branches: [main, smart-calculator-1.1.1]
+    branches: [main]
   pull_request:
     branches: [main]
   workflow_dispatch:
