@@ -1,4 +1,5 @@
 name: Smart Calculator V2 Android Build
+run-name: Build Smart Calculator V2 (${{ github.ref_name }})
 
 on:
   push:
