@@ -27,8 +27,8 @@
   <div class="head-actions">
    <button class="mini" onclick="minimize()" aria-label="Floating calculator">Mini</button>
    <button class="mini" id="langBtn" onclick="toggleLang()">BM / EN</button>
-   <button class="mini" onclick="showHistory()">Sejarah</button>
-   <button class="mini" onclick="go('Settings')">Tetapan</button>
+   <button class="mini" id="historyBtn" onclick="showHistory()">Sejarah</button>
+   <button class="mini" id="settingsBtn" onclick="go('Settings')">Tetapan</button>
   </div>
  </div>
  <div class="tabs" id="tabs"></div>
@@ -39,6 +39,9 @@
 let lang='BM',expr='',hist=loadHistory(),eqCount=0,currentTab='Calculator',sub='Diskaun',unlocked=false,currencyRates=null,currencyBase='MYR';
 function loadHistory(){try{const v=JSON.parse(localStorage.getItem('smartCalcHistoryV2')||'[]');return Array.isArray(v)?v.filter(x=>typeof x==='string').slice(0,100):[]}catch(_){return[]}}
 function saveHistory(){try{localStorage.setItem('smartCalcHistoryV2',JSON.stringify(hist.slice(0,100)))}catch(_){}}
+const EN_TEXT={"Kewangan":"Finance","Harian":"Daily","Pelajar":"Student","Awam":"Public","Penukaran":"Conversions","Sejarah Pengiraan":"Calculation History","Rekod pengiraan yang telah dibuat.":"Your previous calculations.","Buka Sejarah":"Unlock History","Tonton Iklan":"Watch Ad","Padam":"Delete","Padam semua sejarah":"Clear all history","Belum ada rekod pengiraan.":"No calculations yet.","Kembali ke kalkulator":"Back to Calculator","Gunakan":"Use","Tetapan Aplikasi":"App Settings","Bahasa":"Language","Mod paparan":"Display mode","Privasi iklan":"Ad privacy","Panjang":"Length","Berat":"Weight","Luas":"Area","Isipadu":"Volume","Suhu":"Temperature","Kelajuan":"Speed","Masa":"Time","Matawang":"Currency","Faedah Mudah":"Simple Interest","Kompaun":"Compound Interest","Ansuran":"Installment","Diskaun":"Discount","Bahagi Bil":"Split Bill"};
+function translateHTML(h){if(lang!=='EN')return h;return Object.entries(EN_TEXT).sort((a,b)=>b[0].length-a[0].length).reduce((v,p)=>v.split(p[0]).join(p[1]),h)}
+function setLanguage(){if(window.Android&&Android.setLanguage)Android.setLanguage(lang==='EN'?'en':'ms');const b=document.getElementById('langBtn');if(b)b.textContent=lang==='BM'?'BM / EN':'EN / BM';const h=document.getElementById('historyBtn');if(h)h.textContent=lang==='BM'?'Sejarah':'History';const q=document.getElementById('settingsBtn');if(q)q.textContent=lang==='BM'?'Tetapan':'Settings'}
 const TABS=['Calculator','Kewangan','Harian','Pelajar','Awam','Penukaran'];
 const TOOL_MAP={Kewangan:['Faedah Mudah','Kompaun','Ansuran','Diskaun'],Harian:['Diskaun','Bahagi Bil','BMI'],Pelajar:['CGPA','PTPTN'],Awam:['Gaji Bersih','Pencen + GCR','LPPSA'],Penukaran:['Panjang','Berat','Luas','Isipadu','Suhu','Kelajuan','Masa','Matawang']};
 const DESC={
@@ -47,14 +50,14 @@ const DESC={
 function t(bm,en){return lang==='BM'?bm:en}
 function renderTabs(){document.getElementById('tabs').innerHTML=TABS.map(x=>'<button class="tab '+(x===currentTab?'active':'')+'" onclick="go(\''+x+'\')">'+x+'</button>').join('')}
 function go(tab){currentTab=tab;if(TOOL_MAP[tab])sub=TOOL_MAP[tab][0];renderTabs();renderMain()}
-function toggleLang(){lang=lang==='BM'?'EN':'BM';document.getElementById('langBtn').textContent=lang==='BM'?'BM / EN':'EN / BM';renderMain()}
+function toggleLang(){lang=lang==='BM'?'EN':'BM';setLanguage();renderTabs();renderMain()}
 function showHistory(){currentTab='History';renderTabs();renderMain()}
 function renderMain(){
  const m=document.getElementById('main');
- if(currentTab==='Calculator')m.innerHTML=calculatorUI();
- else if(currentTab==='History')m.innerHTML=historyUI();
- else if(currentTab==='Settings')m.innerHTML=settingsUI();
- else m.innerHTML=toolUI(currentTab);
+ if(currentTab==='Calculator')m.innerHTML=translateHTML(calculatorUI());
+ else if(currentTab==='History')m.innerHTML=translateHTML(historyUI());
+ else if(currentTab==='Settings')m.innerHTML=translateHTML(settingsUI());
+ else m.innerHTML=translateHTML(toolUI(currentTab));
  if(window.Android){if(currentTab==='Calculator'||currentTab==='History'||currentTab==='Settings')Android.hideNativeAd();else Android.showNativeAd();}
  updateDisplay();
  if(currentTab==='Penukaran'&&sub==='Matawang')loadCurrencyRates();
@@ -136,4 +139,4 @@ function onHistoryRewardEarned(){unlocked=true;renderMain()}
 function closeInter(){}
 function claimReward(){}
 setTimeout(()=>{const x=document.getElementById('splash');if(x)x.style.display='none'},900);
-renderTabs();renderMain();</script></body></html>
+setLanguage();renderTabs();renderMain();</script></body></html>
