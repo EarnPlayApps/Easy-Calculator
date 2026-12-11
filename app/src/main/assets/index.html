@@ -159,14 +159,15 @@ function showCalcMessage(message){const el=document.getElementById('expr');if(el
 function toggleSign(){
  const trimmed=expr.trim();
  if(!trimmed){expr='-';updateDisplay();return}
- const match=trimmed.match(/(^|[+\-*\/^(])(-?\d+(?:\.\d*)?|\.\d+)$/);
+ const match=trimmed.match(/-?(?:\d+(?:\.\d*)?|\.\d+)$/);
  if(match){
-  const operator=match[1],number=match[2],prefix=trimmed.slice(0,trimmed.length-match[0].length);
-  if(operator==='+'||operator==='-'){
-   const previous=prefix.slice(-1);
-   if(previous&&!/[+\-*/^(]$/.test(previous))expr=prefix+(operator==='+'?'-':'+')+number;
-   else expr=prefix+operator+(number.startsWith('-')?number.slice(1):'-'+number);
-  }else expr=prefix+operator+(number.startsWith('-')?number.slice(1):'-'+number);
+  const token=match[0],prefix=trimmed.slice(0,trimmed.length-token.length),last=prefix.slice(-1);
+  if(token.startsWith('-')){
+   if(last&&!['+','-','*','/','^','('].includes(last))expr=prefix+'+'+token.slice(1);
+   else expr=prefix+token.slice(1);
+  }else if(last==='+')expr=prefix.slice(0,-1)+'-'+token;
+  else if(last==='-')expr=prefix.slice(0,-1)+'+'+token;
+  else expr=prefix+'-'+token;
  }else expr='-('+trimmed+')';
  updateDisplay();
 }
