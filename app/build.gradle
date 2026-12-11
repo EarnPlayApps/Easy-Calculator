@@ -7,11 +7,12 @@ android {
     buildFeatures { buildConfig true }
 
     defaultConfig {
-        applicationId 'com.earnplayapps.easycalculator'
+        // Separate package ID so V2 installs alongside the original V1 app.
+        applicationId 'com.earnplayapps.smartcalculatorv2'
         minSdk 23
         targetSdk 36
-        versionCode 15
-        versionName '1.0'
+        versionCode 1
+        versionName '2.0'
     }
 
     buildTypes {
