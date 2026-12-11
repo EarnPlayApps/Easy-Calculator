@@ -26,6 +26,33 @@
 /* CGPA editable subject rows and refined header icon motion */
 .cgpa-fields{grid-template-columns:1fr 1fr;align-items:end}.cgpa-fields .cgpa-name-field{grid-column:1/-1}.cgpa-subject-title{min-height:30px}.cgpa-subject-title b{font-size:12px;letter-spacing:.1px}.cgpa-remove{display:grid;place-items:center;transition:transform .18s ease,background .18s ease,box-shadow .18s ease}.cgpa-remove:active{transform:scale(.9);background:#ffe9e1}.cgpa-add{display:flex;align-items:center;justify-content:center;gap:7px}.mini-icon{transition:transform .2s ease,background .2s ease,border-color .2s ease,box-shadow .2s ease;color:#526078}.mini-icon:hover{transform:translateY(-2px);background:#fff7f0;border-color:#ffd9bf;box-shadow:0 5px 12px rgba(222,104,30,.12);color:#d45a0a}.mini-icon:active{transform:scale(.91)}.mini-icon svg{transition:transform .28s cubic-bezier(.2,.8,.2,1)}#langBtn:active svg{transform:rotate(35deg)}#historyBtn:active svg{transform:rotate(-35deg)}#settingsBtn:active svg{transform:rotate(55deg)}#miniToggle.active svg{transform:rotate(90deg)}.mini-icon:focus-visible{outline:3px solid #ffbd8b;outline-offset:2px}
 @media(max-width:380px){.cgpa-fields{gap:7px}.cgpa-fields input{height:39px;font-size:12px}.cgpa-subject-row{padding:9px}}
+
+/* Balanced calculator keypad */
+.main.calculator-mode{display:flex;flex-direction:column;overflow:hidden;padding:7px 10px 8px;gap:0}
+.calculator-mode .display{flex:0 0 clamp(82px,13vh,108px);min-height:0;padding:9px 13px;border-radius:15px;justify-content:space-between}
+.calculator-mode .display-label{font-size:9px;letter-spacing:.8px}
+.calculator-mode .expression{font-size:clamp(14px,2.2vh,18px);min-height:18px}
+.calculator-mode .answer{font-size:clamp(30px,5.2vh,40px);line-height:1.05}
+.calculator-mode .memory-keys{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:6px;flex:0 0 31px;margin:6px 0 5px}
+.calculator-mode .memory-keys button{height:31px;min-width:0;border-radius:9px;font-size:11px}
+.calculator-mode .sci{display:grid;grid-template-columns:repeat(6,minmax(0,1fr));grid-auto-rows:clamp(27px,4.1vh,32px);gap:5px;flex:0 0 auto;margin:0 0 6px}
+.calculator-mode .sci button{height:auto;min-width:0;padding:0 2px;border-radius:9px;font-size:clamp(10px,1.55vh,12px);font-weight:700;white-space:nowrap}
+.calculator-mode .keys{display:grid;flex:1 1 0;min-height:0;grid-template-columns:repeat(4,minmax(0,1fr));grid-template-rows:repeat(5,minmax(0,1fr));gap:6px}
+.calculator-mode .keys button{height:auto;min-height:0;min-width:0;border-radius:12px;font-size:clamp(18px,2.8vh,23px);font-weight:750}
+.calculator-mode .keys button.zero{grid-column:span 2}
+.calculator-mode .status{display:none!important}
+@media(max-height:680px){.main.calculator-mode{padding:5px 8px}.calculator-mode .display{flex-basis:clamp(68px,12vh,84px);padding:6px 10px}.calculator-mode .answer{font-size:clamp(27px,4.7vh,34px)}.calculator-mode .memory-keys{flex-basis:27px;margin:4px 0}.calculator-mode .memory-keys button{height:27px}.calculator-mode .sci{grid-auto-rows:clamp(23px,3.7vh,27px);gap:4px;margin-bottom:4px}.calculator-mode .keys{gap:4px}.calculator-mode .keys button{font-size:clamp(16px,2.5vh,19px)}}
+body.pip-mode #appMain .top,body.pip-mode #tabs,body.pip-mode #miniModal,body.pip-mode #interModal,body.pip-mode #rewardModal{display:none!important}
+body.pip-mode,body.pip-mode #appMain{background:#fff}
+body.pip-mode #appMain{height:100%;min-height:0}
+body.pip-mode #main{display:flex;flex-direction:column;overflow:hidden;padding:5px;gap:4px}
+body.pip-mode #main .display{flex:0 0 54px;min-height:0;padding:5px 8px;border-radius:9px;box-shadow:none}
+body.pip-mode #main .display-label,body.pip-mode #main .copy-btn,body.pip-mode #main .memory-keys,body.pip-mode #main .sci,body.pip-mode #main .status{display:none!important}
+body.pip-mode #main .expression{font-size:11px;min-height:12px}
+body.pip-mode #main .answer{font-size:23px}
+body.pip-mode #main .keys{display:grid;flex:1 1 0;min-height:0;grid-template-columns:repeat(4,minmax(0,1fr));grid-template-rows:repeat(5,minmax(0,1fr));gap:4px}
+body.pip-mode #main .keys button{height:auto;min-height:0;border-radius:8px;font-size:clamp(12px,3.5vw,18px)}
+body.pip-mode #main .keys button.zero{grid-column:span 2}
 </style></head><body>
 <div class="splash" id="splash"><div class="logo brand-mark"><svg viewBox="0 0 108 108" aria-hidden="true"><circle cx="54" cy="54" r="50" fill="#F28A16"/><rect x="25" y="25" width="58" height="58" rx="7" fill="#fff"/><path d="M35 35h38v9H35zM35 51h9v9h-9zM50 51h9v9h-9zM65 51h8v9h-8zM35 66h9v9h-9zM50 66h9v9h-9zM65 66h8v9h-8z" fill="#F28A16"/></svg></div><div class="brand-name"><b><span>Smart</span> <em>Calculator</em></b><small>EarnPlayApps</small></div></div>
 <div class="app" id="appMain">
@@ -192,7 +219,7 @@ function clearHistory(){if(!hist.length)return;if(!confirm(lang==='BM'?'Padam se
 function reuseHist(i){const row=hist[i]||'';const at=row.lastIndexOf(' = ');expr=at>0?row.slice(0,at):row;go('Calculator')}
 function copyHist(i){const row=hist[i]||'';if(window.Android)Android.copyText(row);else if(navigator.clipboard)navigator.clipboard.writeText(row)}
 function closeMiniModal(){const m=document.getElementById('miniModal');m.classList.add('hidden');m.innerHTML='';const b=document.getElementById('miniToggle');if(b){b.classList.remove('active');b.setAttribute('aria-label',lang==='BM'?'Buka kalkulator popup':'Open calculator popup');b.innerHTML='<svg viewBox="0 0 24 24" aria-hidden="true"><rect x="3.5" y="3.5" width="17" height="17" rx="3" fill="none" stroke="currentColor" stroke-width="1.7"/><rect x="10" y="10" width="8" height="7" rx="1.3" fill="currentColor" opacity=".22"/><path d="M10 13h8M14 10v7" stroke="currentColor" stroke-width="1.4" stroke-linecap="round"/></svg>'}}
-function minimize(){const m=document.getElementById('miniModal');if(!m.classList.contains('hidden')){closeMiniModal();return}const b=document.getElementById('miniToggle');m.innerHTML='<div class="mini-pop-card" role="dialog" aria-label="Kalkulator popup"><div class="mini-pop-head"><b>'+(lang==='BM'?'Kalkulator':'Calculator')+'</b><button class="mini-pop-close" onclick="closeMiniModal()" aria-label="Tutup">×</button></div><div class="mini-pop-display"><div id="miniExpr">0</div><strong id="miniRes">0</strong></div><div class="mini-pop-keys">'+['C','DEL','%','÷','7','8','9','×','4','5','6','−','1','2','3','+','±','0','.','='].map(k=>'<button class="'+(['C','DEL','%','±'].includes(k)?'util':['÷','×','−','+'].includes(k)?'op':k==='='?'equal':'')+'" onclick="press(\''+k+'\')">'+(k==='DEL'?'⌫':k)+'</button>').join('')+'</div></div>';m.classList.remove('hidden');if(b){b.classList.add('active');b.setAttribute('aria-label',lang==='BM'?'Tutup kalkulator popup':'Close calculator popup');b.innerHTML='<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></svg>'}updateDisplay()}
+function minimize(){if(window.Android&&Android.minimizeApp){Android.minimizeApp();return}document.body.classList.toggle('pip-mode')}
 function showInterstitial(){if(window.Android&&Android.showInterstitialAd)Android.showInterstitialAd()}
 function openReward(){if(window.Android&&Android.showHistoryRewardedAd)Android.showHistoryRewardedAd()}
 function onHistoryRewardEarned(){unlocked=true;renderMain()}
