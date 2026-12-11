@@ -8,6 +8,8 @@ on:
     branches: [smart-calculator-v2]
   workflow_dispatch:
 
+# V2 build verification: CGPA editor and native banner placement
+
 permissions:
   contents: read
 
