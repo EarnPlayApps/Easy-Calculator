@@ -33,11 +33,11 @@ jobs:
         uses: gradle/actions/setup-gradle@v4
         with:
           gradle-version: '8.13'
-      - name: Run unit tests and build APK
-        run: gradle --no-daemon clean testDebugUnitTest assembleDebug
-      - name: Upload debug APK
+      - name: Run unit tests and build production APK
+        run: gradle --no-daemon clean testReleaseUnitTest assembleRelease
+      - name: Upload production APK
         uses: actions/upload-artifact@v4
         with:
-          name: Smart-Calculator-V2-debug
-          path: app/build/outputs/apk/debug/*.apk
+          name: Smart-Calculator-V2-release
+          path: app/build/outputs/apk/release/*.apk
           if-no-files-found: error
