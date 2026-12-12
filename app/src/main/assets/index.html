@@ -144,6 +144,61 @@ body.pip-mode #main .keys button.zero{grid-column:span 2}
  .main.calculator-mode .expression{font-size:clamp(19px,3.1vh,24px) !important;min-height:28px !important}
  .main.calculator-mode .answer{font-size:clamp(36px,6vh,45px) !important}
 }
+</style><style id="keypad-uniform-buttons-final">
+/* Balance keypad space after enlarging the calculation display */
+.main.calculator-mode .memory-keys{
+  grid-template-columns:repeat(5,minmax(0,1fr)) !important;
+  gap:4px !important;
+  margin:5px 0 4px !important;
+}
+.main.calculator-mode .memory-keys button,
+.main.calculator-mode .sci button{
+  height:clamp(27px,4.2vh,33px) !important;
+  min-height:clamp(27px,4.2vh,33px) !important;
+  max-height:clamp(27px,4.2vh,33px) !important;
+  box-sizing:border-box !important;
+  display:flex !important;
+  align-items:center !important;
+  justify-content:center !important;
+  padding:0 3px !important;
+  border-radius:9px !important;
+  font-size:11px !important;
+  font-weight:800 !important;
+  line-height:1 !important;
+}
+.main.calculator-mode .sci{
+  grid-template-columns:repeat(6,minmax(0,1fr)) !important;
+  gap:4px !important;
+  margin:0 0 4px !important;
+}
+.main.calculator-mode .keys{
+  flex:1 1 0 !important;
+  min-height:0 !important;
+  grid-template-columns:repeat(4,minmax(0,1fr)) !important;
+  grid-template-rows:repeat(5,minmax(0,1fr)) !important;
+  gap:3px !important;
+  align-content:stretch !important;
+}
+.main.calculator-mode .keys > button{
+  width:100% !important;
+  height:100% !important;
+  min-height:0 !important;
+  max-height:none !important;
+  margin:0 !important;
+  align-self:stretch !important;
+  justify-self:stretch !important;
+}
+@media(max-height:700px){
+  .main.calculator-mode .memory-keys{margin:4px 0 3px !important;gap:3px !important}
+  .main.calculator-mode .sci{gap:3px !important;margin-bottom:3px !important}
+  .main.calculator-mode .memory-keys button,
+  .main.calculator-mode .sci button{
+    height:clamp(25px,4vh,29px) !important;
+    min-height:clamp(25px,4vh,29px) !important;
+    max-height:clamp(25px,4vh,29px) !important;
+  }
+  .main.calculator-mode .keys{gap:2px !important}
+}
 </style></head><body>
 <div class="splash" id="splash"><div class="logo brand-mark"><svg viewBox="0 0 108 108" aria-hidden="true"><circle cx="54" cy="54" r="50" fill="#F28A16"/><rect x="25" y="25" width="58" height="58" rx="7" fill="#fff"/><path d="M35 35h38v9H35zM35 51h9v9h-9zM50 51h9v9h-9zM65 51h8v9h-8zM35 66h9v9h-9zM50 66h9v9h-9zM65 66h8v9h-8z" fill="#F28A16"/></svg></div><div class="brand-name"><b><span>Smart</span> <em>Calculator</em></b><small>EarnPlayApps</small></div></div>
 <div class="app" id="appMain">
