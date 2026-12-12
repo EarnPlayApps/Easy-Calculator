@@ -74,7 +74,31 @@ body.pip-mode #main .keys button.zero{grid-column:span 2}
 .main.calculator-mode{padding:7px 10px 8px;gap:0}.calculator-mode .display{flex:0 0 clamp(104px,17vh,136px);min-height:0;padding:11px 14px}.calculator-mode .expression{font-size:clamp(15px,2.4vh,20px);min-height:22px}.calculator-mode .answer{font-size:clamp(37px,6.2vh,48px);line-height:1.06}.calculator-mode .memory-keys{margin:6px 0 5px;gap:5px}.calculator-mode .memory-keys button{height:clamp(25px,3.7vh,29px);font-size:10px}.calculator-mode .sci{grid-auto-rows:clamp(23px,3.5vh,28px);gap:4px;margin:0 0 5px}.calculator-mode .sci button{font-size:clamp(9px,1.35vh,11px);border-radius:8px}.calculator-mode .keys{gap:5px;flex:1 1 0;align-content:space-evenly}.calculator-mode .keys button{height:88%;max-height:clamp(46px,7vh,57px);align-self:center;border-radius:10px;font-size:clamp(16px,2.45vh,19px);box-shadow:0 2px 4px rgba(25,45,75,.035)}.calculator-mode .keys button.zero{grid-column:span 2}
 .mini-icon{width:34px;min-width:34px;height:34px;border-radius:12px;border:1px solid #e8edf4;background:linear-gradient(180deg,#fff,#f8faff);box-shadow:0 3px 8px rgba(31,48,75,.07);color:#52617a}.mini-icon svg{width:18px;height:18px;stroke-linecap:round;stroke-linejoin:round}.mini-icon#miniToggle{background:linear-gradient(145deg,#fff7ed,#fff);border-color:#f3d6bd;color:#d66b1c}.mini-icon#settingsBtn{background:linear-gradient(145deg,#f7f9fd,#fff);color:#53627a}.mini-icon:hover{transform:translateY(-1px);box-shadow:0 5px 11px rgba(31,48,75,.1)}
 @media(max-height:680px){.calculator-mode .display{flex-basis:clamp(90px,15vh,112px)}.calculator-mode .answer{font-size:clamp(34px,5.6vh,42px)}.calculator-mode .sci{grid-auto-rows:23px}.calculator-mode .keys button{max-height:46px;height:86%}}
-</style></head><body>
+</style><style id="keypad-spacing-final">
+/* Final keypad override: compact gaps, full-size keys */
+.main.calculator-mode .keys{
+  display:grid !important;
+  grid-template-columns:repeat(4,minmax(0,1fr)) !important;
+  grid-template-rows:repeat(5,minmax(0,1fr)) !important;
+  grid-auto-rows:minmax(0,1fr) !important;
+  gap:2px !important;
+  row-gap:2px !important;
+  column-gap:2px !important;
+  align-content:stretch !important;
+  justify-content:stretch !important;
+}
+.main.calculator-mode .keys > button{
+  width:100% !important;
+  height:100% !important;
+  min-height:0 !important;
+  max-height:none !important;
+  margin:0 !important;
+  align-self:stretch !important;
+  justify-self:stretch !important;
+  border-radius:8px !important;
+}
+</style>
+</head><body>
 <div class="splash" id="splash"><div class="logo brand-mark"><svg viewBox="0 0 108 108" aria-hidden="true"><circle cx="54" cy="54" r="50" fill="#F28A16"/><rect x="25" y="25" width="58" height="58" rx="7" fill="#fff"/><path d="M35 35h38v9H35zM35 51h9v9h-9zM50 51h9v9h-9zM65 51h8v9h-8zM35 66h9v9h-9zM50 66h9v9h-9zM65 66h8v9h-8z" fill="#F28A16"/></svg></div><div class="brand-name"><b><span>Smart</span> <em>Calculator</em></b><small>EarnPlayApps</small></div></div>
 <div class="app" id="appMain">
  <div class="top">
