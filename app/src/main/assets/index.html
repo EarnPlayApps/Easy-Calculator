@@ -199,7 +199,15 @@ body.pip-mode #main .keys button.zero{grid-column:span 2}
   }
   .main.calculator-mode .keys{gap:2px !important}
 }
-</style><style id="cgpa-calculate-button-visible">.cgpa-action-sticky{position:sticky;bottom:6px;z-index:12;padding:5px 0 7px;background:linear-gradient(180deg,rgba(255,255,255,0),#fff 24%)}.cgpa-action-sticky .calcBtn{margin:0;min-height:46px;box-shadow:0 5px 14px rgba(224,91,10,.2)}.cgpa-card #cgpaRows{scroll-margin-top:10px}.cgpa-card .cgpa-add{margin-bottom:4px}</style></head><body>
+</style><style id="cgpa-calculate-button-visible">.cgpa-action-sticky{position:sticky;bottom:6px;z-index:12;padding:5px 0 7px;background:linear-gradient(180deg,rgba(255,255,255,0),#fff 24%)}.cgpa-action-sticky .calcBtn{margin:0;min-height:46px;box-shadow:0 5px 14px rgba(224,91,10,.2)}.cgpa-card #cgpaRows{scroll-margin-top:10px}.cgpa-card .cgpa-add{margin-bottom:4px}</style><style id="pip-balanced-display-keypad">
+/* PiP sahaja: kecilkan paparan supaya keypad kembali seimbang; susun atur kalkulator biasa tidak disentuh. */
+body.pip-mode #main{padding:4px!important;gap:3px!important}
+body.pip-mode #main .display{flex:0 0 38px!important;height:38px!important;min-height:38px!important;padding:3px 7px!important;margin:0!important}
+body.pip-mode #main .expression{font-size:9px!important;line-height:1.1!important;min-height:10px!important}
+body.pip-mode #main .answer{font-size:18px!important;line-height:1!important;letter-spacing:-.3px!important}
+body.pip-mode #main .keys{flex:1 1 0!important;min-height:0!important;grid-template-rows:repeat(5,minmax(0,1fr))!important;gap:4px!important}
+body.pip-mode #main .keys button{height:100%!important;min-height:0!important;font-size:clamp(14px,4vw,19px)!important;border-radius:9px!important}
+</style></head><body>
 <div class="splash" id="splash"><div class="logo brand-mark"><svg viewBox="0 0 108 108" aria-hidden="true"><circle cx="54" cy="54" r="50" fill="#F28A16"/><rect x="25" y="25" width="58" height="58" rx="7" fill="#fff"/><path d="M35 35h38v9H35zM35 51h9v9h-9zM50 51h9v9h-9zM65 51h8v9h-8zM35 66h9v9h-9zM50 66h9v9h-9zM65 66h8v9h-8z" fill="#F28A16"/></svg></div><div class="brand-name"><b><span>Smart</span> <em>Calculator</em></b><small>EarnPlayApps</small></div></div>
 <div class="app" id="appMain">
  <div class="top">
@@ -240,7 +248,7 @@ function renderMain(){
  else if(currentTab==='History')m.innerHTML=translateHTML(historyUI());
  else if(currentTab==='Settings')m.innerHTML=translateHTML(settingsUI());
  else m.innerHTML=translateHTML(toolUI(currentTab));
- if(window.Android){if(currentTab==='Calculator'||currentTab==='History'||currentTab==='Settings')Android.hideNativeAd();else Android.showNativeAd();}
+ if(window.Android){if(currentTab==='Calculator'||currentTab==='History'||currentTab==='Settings'||currentTab==='Pelajar')Android.hideNativeAd();else Android.showNativeAd();}
  updateDisplay();
  if(currentTab==='Penukaran'&&sub==='Matawang')loadCurrencyRates();
 }
