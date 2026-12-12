@@ -98,7 +98,53 @@ body.pip-mode #main .keys button.zero{grid-column:span 2}
   border-radius:8px !important;
 }
 </style>
-</head><body>
+<style id="display-right-aligned-final">
+/* Final display layout: copy at top, expression and answer right-aligned */
+.main.calculator-mode .display{
+  flex:0 0 clamp(142px,23vh,182px) !important;
+  min-height:142px !important;
+  justify-content:flex-start !important;
+  gap:10px !important;
+  padding:12px 15px !important;
+}
+.main.calculator-mode .display-topline{
+  display:flex !important;
+  width:100% !important;
+  align-items:center !important;
+  justify-content:space-between !important;
+  gap:8px !important;
+}
+.main.calculator-mode .display-label{
+  text-align:left !important;
+}
+.main.calculator-mode .display-topline .copy-btn{
+  margin-left:auto !important;
+  flex:0 0 auto !important;
+}
+.main.calculator-mode .expression{
+  width:100% !important;
+  text-align:right !important;
+  font-size:clamp(21px,3.4vh,28px) !important;
+  line-height:1.3 !important;
+  min-height:32px !important;
+  overflow-wrap:anywhere !important;
+}
+.main.calculator-mode .answer-row{
+  width:100% !important;
+  justify-content:flex-end !important;
+}
+.main.calculator-mode .answer{
+  width:100% !important;
+  text-align:right !important;
+  font-size:clamp(40px,6.8vh,52px) !important;
+  line-height:1.08 !important;
+}
+@media(max-height:700px){
+ .main.calculator-mode .display{flex-basis:clamp(126px,21vh,150px) !important;min-height:126px !important;gap:7px !important}
+ .main.calculator-mode .expression{font-size:clamp(19px,3.1vh,24px) !important;min-height:28px !important}
+ .main.calculator-mode .answer{font-size:clamp(36px,6vh,45px) !important}
+}
+</style></head><body>
 <div class="splash" id="splash"><div class="logo brand-mark"><svg viewBox="0 0 108 108" aria-hidden="true"><circle cx="54" cy="54" r="50" fill="#F28A16"/><rect x="25" y="25" width="58" height="58" rx="7" fill="#fff"/><path d="M35 35h38v9H35zM35 51h9v9h-9zM50 51h9v9h-9zM65 51h8v9h-8zM35 66h9v9h-9zM50 66h9v9h-9zM65 66h8v9h-8z" fill="#F28A16"/></svg></div><div class="brand-name"><b><span>Smart</span> <em>Calculator</em></b><small>EarnPlayApps</small></div></div>
 <div class="app" id="appMain">
  <div class="top">
@@ -147,7 +193,7 @@ function calculatorUI(){
  const keys=['C','DEL','%','÷','7','8','9','×','4','5','6','−','1','2','3','+','0','.','='];
  const sci=['sin','cos','tan','asin','acos','atan','(',')','π','e','log','ln','√','xʸ','x²','x³','1/x','!'];
  const memory=['M+','M-','MR','MC','±'];
- return '<div class="display"><div class="display-label">PAPARAN PENGIRAAN</div><div class="expression" id="expr">0</div><div class="answer-row"><div class="answer" id="res">0</div><button class="copy-btn" onclick="copyAnswer()" aria-label="Salin hasil" title="Salin hasil"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="8" y="8" width="11" height="12" rx="2" fill="none" stroke="currentColor" stroke-width="1.7"/><path d="M16 8V5a2 2 0 0 0-2-2H6a2 2 0 0 0-2 2v10a2 2 0 0 0 2 2h2" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round"/></svg><span>Salin</span></button></div></div><div class="memory-keys">'+memory.map(k=>'<button onclick="memoryKey(\''+k+'\')">'+k+'</button>').join('')+'</div><div class="sci">'+sci.map(x=>'<button onclick="sci(\''+x+'\')">'+x+'</button>').join('')+'</div><div class="keys">'+keys.map(k=>{let cls=['C','DEL','%'].includes(k)?'util':['÷','×','−','+'].includes(k)?'op':k==='='?'equal':'';return '<button class="'+cls+(k==='0'?' zero':'')+'" onclick="press(\''+k+'\')">'+(k==='DEL'?'⌫':k)+'</button>'}).join('')+'</div><div class="status">Fungsi saintifik menggunakan darjah (DEG). Memori: M+ tambah, M− tolak, MR panggil, MC kosongkan.</div>';
+ return '<div class="display"><div class="display-topline"><div class="display-label">PAPARAN PENGIRAAN</div><button class="copy-btn" onclick="copyAnswer()" aria-label="Salin hasil" title="Salin hasil"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="8" y="8" width="11" height="12" rx="2" fill="none" stroke="currentColor" stroke-width="1.7"/><path d="M16 8V5a2 2 0 0 0-2-2H6a2 2 0 0 0-2 2v10a2 2 0 0 0 2 2h2" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round"/></svg><span>Salin</span></button></div><div class="expression" id="expr">0</div><div class="answer-row"><div class="answer" id="res">0</div></div></div><div class="memory-keys">'+memory.map(k=>'<button onclick="memoryKey(\''+k+'\')">'+k+'</button>').join('')+'</div><div class="sci">'+sci.map(x=>'<button onclick="sci(\''+x+'\')">'+x+'</button>').join('')+'</div><div class="keys">'+keys.map(k=>{let cls=['C','DEL','%'].includes(k)?'util':['÷','×','−','+'].includes(k)?'op':k==='='?'equal':'';return '<button class="'+cls+(k==='0'?' zero':'')+'" onclick="press(\''+k+'\')">'+(k==='DEL'?'⌫':k)+'</button>'}).join('')+'</div><div class="status">Fungsi saintifik menggunakan darjah (DEG). Memori: M+ tambah, M− tolak, MR panggil, MC kosongkan.</div>';
 }
 function historyUI(){return '<div class="section-head"><div><h2>Sejarah Pengiraan</h2><p>Rekod pengiraan yang telah dibuat.</p></div></div>'+(!unlocked?'<div class="card"><h3>Buka Sejarah</h3><p class="intro">Tonton iklan ganjaran untuk melihat dan mengurus rekod sejarah.</p><button class="calcBtn" onclick="openReward()">Tonton Iklan</button><p class="status">Sejarah disimpan pada peranti ini. Akses perlu dibuka semula selepas aplikasi dimulakan semula.</p></div>':'<div class="card">'+(hist.length?hist.map((h,i)=>'<div class="history-row"><span>'+escapeHtml(h)+'</span><span class="history-actions"><button onclick="reuseHist('+i+')">Gunakan</button><button onclick="copyHist('+i+')">Salin</button><button class="history-delete" onclick="delHist('+i+')" aria-label="Padam rekod ini" title="Padam rekod ini">Padam</button></span></div>').join(''):'<div class="empty">Belum ada rekod pengiraan.</div>')+(hist.length?'<button class="secondaryBtn" onclick="clearHistory()">Padam semua sejarah</button>':'')+'</div>')+'<button class="secondaryBtn" onclick="goCalculator()">Kembali ke kalkulator</button>'}
 function goCalculator(){go('Calculator')}
