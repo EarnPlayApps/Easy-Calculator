@@ -39,6 +39,14 @@ import com.android.billingclient.api.*;
 import java.util.ArrayList;
 import java.util.Collections;
 import java.util.List;
+import java.util.UUID;
+import java.net.HttpURLConnection;
+import java.net.URL;
+import java.io.ByteArrayOutputStream;
+import java.io.InputStream;
+import java.io.OutputStream;
+import java.nio.charset.StandardCharsets;
+import org.json.JSONObject;
 
 public class MainActivity extends Activity {
  private static final String TAG="EasyCalculatorAds";
@@ -68,14 +76,41 @@ public class MainActivity extends Activity {
  private void consent(){consent=UserMessagingPlatform.getConsentInformation(this);consent.requestConsentInfoUpdate(this,new ConsentRequestParameters.Builder().build(),()->{try{UserMessagingPlatform.loadAndShowConsentFormIfRequired(this,e->{if(e!=null)Log.e(TAG,"Consent form error "+e);privacy();adsIfAllowed();});}catch(Exception e){Log.e(TAG,"Consent form exception "+e);privacy();adsIfAllowed();}},e->{Log.e(TAG,"Consent update error "+e);privacy();adsIfAllowed();});}
  private void adsIfAllowed(){boolean allowed=consent!=null&&consent.canRequestAds();Log.d(TAG,"canRequestAds="+allowed);if(allowed)ads();else scheduleConsentRetry();}
  private void privacy(){if(w==null||consent==null)return;try{boolean r=consent.getPrivacyOptionsRequirementStatus()==ConsentInformation.PrivacyOptionsRequirementStatus.REQUIRED;w.evaluateJavascript("(function(){var b=document.getElementById('privacyBtn');if(b)b.style.display="+(r?"'inline-block'":"'none")+"})()",null);}catch(Exception e){Log.e(TAG,"Privacy UI error "+e);}}
- private boolean isNoAdsPurchased(){return purchasePrefs!=null&&purchasePrefs.getBoolean("pro_entitled",false);}
+ private boolean isNoAdsPurchased(){return purchasePrefs!=null&&(purchasePrefs.getBoolean("pro_entitled",false)||purchasePrefs.getBoolean("website_pro_entitled",false));}
  private void setupBilling(){billingClient=BillingClient.newBuilder(this).setListener((result,purchases)->{if(result.getResponseCode()==BillingClient.BillingResponseCode.OK&&purchases!=null)processPurchases(purchases,true);else if(result.getResponseCode()!=BillingClient.BillingResponseCode.USER_CANCELED)Log.e(TAG,"Billing purchase update: "+result.getDebugMessage());}).enablePendingPurchases(PendingPurchasesParams.newBuilder().enableOneTimeProducts().build()).build();billingClient.startConnection(new BillingClientStateListener(){@Override public void onBillingSetupFinished(BillingResult result){if(result.getResponseCode()==BillingClient.BillingResponseCode.OK){billingReady=true;Log.i(TAG,"Google Play Billing connected");queryNoAdsProduct();restorePurchases(false);}else Log.e(TAG,"Billing setup failed: "+result.getDebugMessage());}@Override public void onBillingServiceDisconnected(){billingReady=false;Log.w(TAG,"Billing service disconnected");}});}
  private void queryNoAdsProduct(){if(billingClient==null||!billingClient.isReady())return;QueryProductDetailsParams params=QueryProductDetailsParams.newBuilder().setProductList(Collections.singletonList(QueryProductDetailsParams.Product.newBuilder().setProductId(NO_ADS_PRODUCT_ID).setProductType(BillingClient.ProductType.INAPP).build())).build();billingClient.queryProductDetailsAsync(params,(result,details)->{if(result.getResponseCode()==BillingClient.BillingResponseCode.OK){noAdsProductDetails=details.isEmpty()?null:details.get(0);Log.i(TAG,noAdsProductDetails==null?"Lifetime product not found in Play Console":"Lifetime product details loaded");}else Log.e(TAG,"Product query failed: "+result.getDebugMessage());});}
  private void launchNoAdsPurchase(){if(!billingReady||billingClient==null||!billingClient.isReady()){toastBilling(englishUi?"Google Play is connecting. Try again shortly.":"Google Play sedang disambungkan. Cuba sebentar lagi.");return;}if(noAdsProductDetails==null){queryNoAdsProduct();toastBilling(englishUi?"Lifetime product is not available yet in Google Play.":"Produk Lifetime belum tersedia di Google Play.");return;}BillingFlowParams params=BillingFlowParams.newBuilder().setProductDetailsParamsList(Collections.singletonList(BillingFlowParams.ProductDetailsParams.newBuilder().setProductDetails(noAdsProductDetails).build())).build();BillingResult result=billingClient.launchBillingFlow(this,params);if(result.getResponseCode()!=BillingClient.BillingResponseCode.OK)toastBilling(englishUi?"Unable to start purchase: "+result.getDebugMessage():"Tidak dapat memulakan pembelian: "+result.getDebugMessage());}
  private void restorePurchases(boolean showMessage){if(billingClient==null||!billingClient.isReady()){if(showMessage)toastBilling(englishUi?"Google Play is not ready yet.":"Google Play belum bersedia.");return;}QueryPurchasesParams params=QueryPurchasesParams.newBuilder().setProductType(BillingClient.ProductType.INAPP).build();billingClient.queryPurchasesAsync(params,(result,purchases)->{if(result.getResponseCode()==BillingClient.BillingResponseCode.OK){boolean found=false;for(Purchase p:purchases)if(p.getProducts().contains(NO_ADS_PRODUCT_ID)&&p.getPurchaseState()==Purchase.PurchaseState.PURCHASED)found=true;if(found)processPurchases(purchases,showMessage);else{setNoAdsEntitlement(false);if(showMessage)toastBilling(englishUi?"No lifetime purchase found for this Google account.":"Tiada pembelian Lifetime ditemui untuk akaun Google ini.");}}else if(showMessage)toastBilling(englishUi?"Could not restore: "+result.getDebugMessage():"Tidak dapat memulihkan pembelian: "+result.getDebugMessage());});}
  private void processPurchases(List<Purchase> purchases,boolean showMessage){for(Purchase p:purchases){if(!p.getProducts().contains(NO_ADS_PRODUCT_ID))continue;if(p.getPurchaseState()==Purchase.PurchaseState.PENDING){toastBilling(englishUi?"Purchase is pending.":"Pembelian masih menunggu pengesahan.");continue;}if(p.getPurchaseState()!=Purchase.PurchaseState.PURCHASED)continue;if(p.isAcknowledged()){setNoAdsEntitlement(true);if(showMessage)toastBilling(englishUi?"Lifetime Pro activated. Ads are now off.":"Lifetime Pro aktif. Semua iklan dimatikan.");}else{AcknowledgePurchaseParams params=AcknowledgePurchaseParams.newBuilder().setPurchaseToken(p.getPurchaseToken()).build();billingClient.acknowledgePurchase(params,result->{if(result.getResponseCode()==BillingClient.BillingResponseCode.OK){setNoAdsEntitlement(true);toastBilling(englishUi?"Lifetime Pro activated. Ads are now off.":"Lifetime Pro aktif. Semua iklan dimatikan.");}else Log.e(TAG,"Acknowledge failed: "+result.getDebugMessage());});}}}
- private void setNoAdsEntitlement(boolean enabled){if(purchasePrefs!=null)purchasePrefs.edit().putBoolean("pro_entitled",enabled).apply();if(enabled)disableAdsNow();if(w!=null)runOnUiThread(()->w.evaluateJavascript("if(window.updateNoAdsUi)window.updateNoAdsUi("+enabled+");",null));}
+ private void setNoAdsEntitlement(boolean enabled){if(purchasePrefs!=null)purchasePrefs.edit().putBoolean("pro_entitled",enabled).apply();if(enabled)disableAdsNow();if(w!=null)runOnUiThread(()->w.evaluateJavascript("if(window.updateNoAdsUi)window.updateNoAdsUi("+isNoAdsPurchased()+");",null));}
  private void disableAdsNow(){ads=false;handler.removeCallbacksAndMessages(null);if(banner!=null){try{banner.setVisibility(View.GONE);ViewGroup.LayoutParams bannerLp=banner.getLayoutParams();bannerLp.height=0;banner.setLayoutParams(bannerLp);banner.pause();banner.destroy();}catch(Exception ignored){}banner=null;}if(nativeAd!=null){try{nativeAd.destroy();}catch(Exception ignored){}nativeAd=null;}nativeAdView=null;if(nativeContainer!=null){nativeContainer.removeAllViews();nativeContainer.setVisibility(View.GONE);ViewGroup.LayoutParams lp=nativeContainer.getLayoutParams();lp.height=0;nativeContainer.setLayoutParams(lp);}inter=null;reward=null;appOpen=null;showNativeWhenLoaded=false;Log.i(TAG,"Lifetime Pro enabled: ads disabled");}
+ private void redeemWebsiteCode(String rawCode){
+  final String code=rawCode==null?"":rawCode.trim().toUpperCase(java.util.Locale.ROOT);
+  if(!code.matches("EPA-PRO-[A-F0-9]{16}")){notifyWebsiteCode(false,englishUi?"Enter a valid Lifetime code.":"Masukkan kod Lifetime yang sah.");return;}
+  if(isNoAdsPurchased()){notifyWebsiteCode(true,englishUi?"Lifetime Pro is already active.":"Lifetime Pro sudah aktif.");return;}
+  new Thread(()->{
+   HttpURLConnection connection=null;
+   try{
+    String deviceId=purchasePrefs.getString("website_device_id",null);
+    if(deviceId==null){deviceId=UUID.randomUUID().toString();purchasePrefs.edit().putString("website_device_id",deviceId).apply();}
+    URL url=new URL("https://earnplayapps-website.earnplayapps.workers.dev/api/redeem");
+    connection=(HttpURLConnection)url.openConnection();connection.setRequestMethod("POST");connection.setConnectTimeout(12000);connection.setReadTimeout(12000);connection.setDoOutput(true);connection.setRequestProperty("Content-Type","application/json; charset=utf-8");
+    JSONObject payload=new JSONObject();payload.put("code",code);payload.put("deviceId",deviceId);
+    byte[] body=payload.toString().getBytes(StandardCharsets.UTF_8);connection.setFixedLengthStreamingMode(body.length);
+    try(OutputStream out=connection.getOutputStream()){out.write(body);}
+    int status=connection.getResponseCode();InputStream stream=status>=200&&status<300?connection.getInputStream():connection.getErrorStream();
+    ByteArrayOutputStream buffer=new ByteArrayOutputStream();if(stream!=null){try(InputStream in=stream){byte[] chunk=new byte[2048];int n;while((n=in.read(chunk))!=-1)buffer.write(chunk,0,n);}}
+    JSONObject response=new JSONObject(buffer.toString("UTF-8"));boolean ok=status>=200&&status<300&&response.optBoolean("ok",false);
+    String message=response.optString("message",response.optString("error",englishUi?"Unable to redeem this code.":"Tidak dapat menebus kod ini."));
+    if(ok){purchasePrefs.edit().putBoolean("website_pro_entitled",true).apply();runOnUiThread(()->{disableAdsNow();notifyWebsiteCode(true,message);});}
+    else notifyWebsiteCode(false,message);
+   }catch(Exception e){Log.e(TAG,"Website Lifetime code redemption failed",e);notifyWebsiteCode(false,englishUi?"Connection failed. Check your internet and try again.":"Sambungan gagal. Periksa internet dan cuba lagi.");}
+   finally{if(connection!=null)connection.disconnect();}
+  }).start();
+ }
+ private void notifyWebsiteCode(boolean success,String message){
+  runOnUiThread(()->{if(w!=null)w.evaluateJavascript("window.onWebsiteCodeResult&&window.onWebsiteCodeResult("+success+","+JSONObject.quote(message)+")",null);else toastBilling(message);});
+ }
  private void toastBilling(String message){runOnUiThread(()->android.widget.Toast.makeText(MainActivity.this,message,android.widget.Toast.LENGTH_LONG).show());}
  private void ads(){if(isNoAdsPurchased()||ads||consent==null||!consent.canRequestAds()||isFinishing()||isDestroyed())return;ads=true;showNativeWhenLoaded=false;try{MobileAds.initialize(this,s->{Log.d(TAG,"Mobile Ads initialized");if(isFinishing()||isDestroyed())return;loadBanner();loadInter();loadReward();loadNative();loadAppOpen();});}catch(Exception e){Log.e(TAG,"Mobile Ads init error "+e);ads=false;}}
  private void loadBanner(){if(!ads||banner==null||bannerLoading||isFinishing()||isDestroyed()||(Build.VERSION.SDK_INT>=26&&isInPictureInPictureMode()))return;if(root==null||root.getWidth()<=root.getPaddingLeft()+root.getPaddingRight()){handler.postDelayed(()->loadBanner(),500);return;}try{bannerLoading=true;bannerUsingFallback=bannerFallbackNext;AdSize size=bannerUsingFallback?AdSize.BANNER:getAdaptiveBannerSize();int bannerHeight=size.getHeight();if(bannerHeight<=0){size=AdSize.BANNER;bannerHeight=50;bannerUsingFallback=true;bannerFallbackNext=true;Log.w(TAG,"Adaptive size invalid; using standard banner fallback");}banner.setAdSize(size);FrameLayout.LayoutParams lp=(FrameLayout.LayoutParams)banner.getLayoutParams();lp.height=dp(bannerHeight);lp.width=FrameLayout.LayoutParams.MATCH_PARENT;lp.gravity=Gravity.BOTTOM;banner.setLayoutParams(lp);banner.setVisibility(View.GONE);Log.d(TAG,"Requesting bottom banner unit="+B+" size="+banner.getAdSize()+" fallback="+bannerUsingFallback+" rootWidth="+root.getWidth());banner.loadAd(new AdRequest.Builder().build());}catch(Exception e){Log.e(TAG,"Banner load exception "+e);bannerLoading=false;banner.setVisibility(View.GONE);bannerFallbackNext=true;handler.postDelayed(()->loadBanner(),30000);}}
@@ -115,6 +150,7 @@ public class MainActivity extends Activity {
   @JavascriptInterface public void setLanguage(String language){runOnUiThread(()->{englishUi="en".equalsIgnoreCase(language);if(nativeAdLabel!=null)nativeAdLabel.setText(englishUi?"Ad":"Iklan");});}
   @JavascriptInterface public void purchaseNoAds(String productId){runOnUiThread(()->{if(isNoAdsPurchased()){toastBilling(englishUi?"Lifetime Pro is already active.":"Lifetime Pro sudah aktif.");return;}launchNoAdsPurchase();});}
   @JavascriptInterface public void restoreNoAdsPurchase(){runOnUiThread(()->restorePurchases(true));}
+  @JavascriptInterface public void redeemWebsiteCode(String code){MainActivity.this.redeemWebsiteCode(code);}
   @JavascriptInterface public boolean isNoAdsPurchased(){return MainActivity.this.isNoAdsPurchased();}
   @JavascriptInterface public void showRewardedAd(){runOnUiThread(()->showReward());}
   @JavascriptInterface public void showNativeAd(){runOnUiThread(()->showNative());}
